@@ -171,6 +171,7 @@ const shellPlain = defineComponent({
 			if (tab) {
 				tab.title = title;
 				document.title = title;
+				this.storeTabs();
 			} else {
 				this.homePageTitle = title;
 				document.title = title;
