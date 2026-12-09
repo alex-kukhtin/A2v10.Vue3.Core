@@ -21,11 +21,12 @@ vocabulary.component('a2-period-picker', defineComponent({
 <div class="control-group period-picker" @click.stop.prevent="toggle($event)" :class="{open: isOpen, disabled: disabled}">
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/></label>
 	<div class="input-group">
-		<span class="period-text" v-text="text" :class="inputClass" :tabindex="tabIndex"/>
+		<span class="period-text" v-text="text" :class="inputClass" :tabindex="tabIndex"
+			role="combobox" :aria-label="label" :aria-expanded="String(isOpen)" aria-haspopup="dialog"/>
 		<span class="caret"/>
 		<div class="calendar period-pane" v-if="isOpen" @click.stop.prevent="dummy">
 			<ul class="period-menu" style="grid-area: 1 / 1 / span 2 / auto">
-				<li v-for='(mi, ix) in menu' :key="ix" :class="{active: isSelectedMenu(mi.key)}"><a v-text='mi.name' @click.stop.prevent="selectMenu(mi.key)"></a></li>
+				<li v-for='(mi, ix) in menu' :key="ix" :class="{active: isSelectedMenu(mi.key)}"><a v-text='mi.name' href="" @click.stop.prevent="selectMenu(mi.key)"></a></li>
 			</ul>
 			<a2-calendar style="grid-area: 1 / 2" :show-today="false" pos="left" :model="prevModelDate"
 				:set-month="setMonth" :set-day="setDay" :get-day-class="dayClass" :hover="mouseHover"/>

@@ -79,7 +79,8 @@ const dataGridTemplate = `
 <td class="group-marker" v-if="group"></td>
 */
 const dataGridRowTemplate = `
-<tr @click="rowSelect(row)" :class="rowClass()" v-on:dblclick.prevent="doDblClick" ref="tr" @mousedown="mouseDown(row)">
+<tr @click="rowSelect(row)" :class="rowClass()" v-on:dblclick.prevent="doDblClick" ref="tr" @mousedown="mouseDown(row)"
+	:aria-current="_itemActive ? 'true' : null">
 	<td v-if="isMarkCell" class="marker">
 		<div :class="markClass"></div>
 	</td>
@@ -105,11 +106,12 @@ const dataGridRowDetailsTemplate = `
 	<i :class="\'ico ico-\' + icon" v-if="icon"></i>
  */
 const dataGridColumnTemplate = `
-<th :class="cssClass" @click.prevent="doSort">
+<th :class="cssClass" @click.prevent="doSort" :aria-sort="ariaSort">
 	<div class="h-fill" v-if="fixedHeader" v-text="headerText">
 	</div>
 	<div class="h-holder">
-		<slot><label v-if=checkAll class="like-checkbox" :class="checkAllClass" @click=doCheckAll><span></span></label>
+		<slot><label v-if=checkAll class="like-checkbox" :class="checkAllClass" @click=doCheckAll
+			role="checkbox" :aria-checked="checkAllAria" :aria-label="checkAllLabel"><span></span></label>
 			<span v-else v-text="headerText"></span>
 		</slot>
 	</div>
@@ -185,6 +187,18 @@ const dataGridColumn = defineComponent({
 		},
 		classAlign(): string {
 			return this.align !== 'left' ? (' text-' + this.align).toLowerCase() : '';
+		},
+		// aria-sort: none only where a click would sort; a column that cannot sort carries no attribute
+		ariaSort(): string | null {
+			if (!this.isSortable)
+				return null;
+			return eqlower(this.dir, 'asc') ? 'ascending' : eqlower(this.dir, 'desc') ? 'descending' : 'none';
+		},
+		checkAllAria(): string {
+			return ['false', 'true', 'mixed'][this.grid.$checkAllState(this.checkAll)];
+		},
+		checkAllLabel(): string {
+			return locale.$SelectAll;
 		},
 		checkAllClass(): string | undefined {
 			const state = this.grid.$checkAllState(this.checkAll);

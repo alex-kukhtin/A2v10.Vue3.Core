@@ -59,7 +59,8 @@ vocabulary.component('a2-taskpad', defineComponent({
 vocabulary.component('a2-panel', defineComponent({
 	template:
 		`<div :class="cssClass" :test-id="testId">
-	<div class="panel-header" @click.prevent="toggle" v-if="!noHeader">
+	<div class="panel-header" @click.prevent="toggle" v-if="!noHeader"
+		:role="collapsible ? 'button' : null" :aria-expanded="collapsible ? String(expanded) : null" :tabindex="collapsible ? 0 : null">
 		<slot name='header'></slot>
 		<span v-if="collapsible" class="ico panel-collapse-handle"></span>
 	</div>

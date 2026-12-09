@@ -14,14 +14,15 @@ const colorPickerTemplate =
 	<label v-if="hasLabel"><span v-text="label"/><slot name="hint"/><slot name="link"></slot></label>
 	<div class="input-group">
 		<div v-focus tabindex="0" @click.stop.prevent="toggle"
-				@keydown="keydown" class="color-picker-wrapper">
+				@keydown="keydown" class="color-picker-wrapper"
+				role="combobox" :aria-label="label" :aria-expanded="String(isOpen)">
 			<span class="tag-label" :class="cmbValue" v-text="text"/>
 			<span class="caret"/>
 		</div>
 		<validator :invalid="invalid" :errors="errors" :options="validatorOptions"></validator>
 		<div class="color-picker-pane" v-show="isOpen">
-			<div class="color-picker-list">
-				<span class="tag-label" :class="itm" @mousedown.prevent="hit(itm)"
+			<div class="color-picker-list" role="listbox">
+				<span class="tag-label" :class="itm" @mousedown.prevent="hit(itm)" role="option" :aria-label="itm"
 					v-for="(itm, ix) in items" :key="ix" v-text="text">
 				</span>
 			</div>
