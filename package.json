@@ -10,5 +10,8 @@
     "trace:net48": "node test/trace/net48.js",
     "trace:base:net48": "node test/trace/base.net48.js",
     "stand": "node test/stand/server.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
   }
 }

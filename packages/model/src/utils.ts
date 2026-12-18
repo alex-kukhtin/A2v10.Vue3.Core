@@ -1,6 +1,7 @@
 // std:utils as the components and the applications know it, assembled from base/ and the locale.
 // Not here, on purpose: text.applyFilters, mapTagColor (and toLatin under applyFilters) serve the
-// controls only, and applyFilters calls eval. The platform adds them when it registers std:utils.
+// controls only, and applyFilters calls eval; text.sanitize parses HTML (DOMParser), which the server
+// host has not. The platform adds them when it registers std:utils.
 
 import * as date from './base/date.js';
 import { currencyRound, curry, debounce, defPropertyGet } from './base/func.js';
@@ -10,7 +11,7 @@ import {
 } from './base/is.js';
 import { toJson } from './base/json.js';
 import { propFromPath, simpleEval } from './base/path.js';
-import { capitalize, contains, containsText, equalNoCase, maxChars, sanitize, splitPath } from './base/text.js';
+import { capitalize, contains, containsText, equalNoCase, maxChars, splitPath } from './base/text.js';
 import {
 	clearObject, defaultValue, getStringId, isEqual, isPlainObjectEmpty, mergeTemplate, notBlank, toBoolean, toString
 } from './base/value.js';
@@ -71,7 +72,6 @@ export function createUtils(fmt: Format, file: Function) {
 		text: {
 			contains,
 			containsText,
-			sanitize,
 			splitPath,
 			capitalize,
 			maxChars,

@@ -7,17 +7,20 @@ const path = require('path');
 const { SITE } = require('./net48/site.js');
 
 // Installs describe/it/expect as globals; run() executes what was loaded and reports.
-function bootJasmine() {
+// skipSuites: top-level describe names not run here (another runner's shelf); they are not counted.
+function bootJasmine({ skipSuites = [] } = {}) {
 	const jasmineRequire = require(path.join(SITE, 'scripts/jasmine/jasmine.js'));
 	const j$ = jasmineRequire.core(jasmineRequire);
 	const env = j$.getEnv();
 	Object.assign(globalThis, jasmineRequire.interface(j$, env));
+	env.specFilter = spec => !skipSuites.some(s => spec.getFullName().startsWith(s + ' '));
 
 	function run(title) {
 		let total = 0;
 		const failed = [];
 		env.addReporter({
 			specDone(r) {
+				if (r.status === 'disabled') return;
 				total += 1;
 				if (r.status === 'failed')
 					failed.push(r);

@@ -19,6 +19,10 @@ const { loadLocale, serverRuntime } = require('./runtime.js');
 const NOT_CORE = [
 	'tests/urltools.js' // url.js: the platform's shelf
 ];
+// Suites of a core spec file that test the platform's part of a module; test/core/specs.js runs them.
+const NOT_CORE_SUITES = [
+	'Utilities: text.sanitize' // tests/utils.js; sanitize needs DOMParser: platform/controls.ts
+];
 const FIXTURE = 'tests/testdata.js';
 
 const only = process.argv.slice(2);
@@ -47,7 +51,7 @@ globalThis.require = function (name) {
 	return app.modules[name];
 };
 
-const jasmine = bootJasmine();
+const jasmine = bootJasmine({ skipSuites: NOT_CORE_SUITES });
 for (const src of specs) {
 	const file = path.join(SITE, src);
 	vm.runInThisContext(fs.readFileSync(file, 'utf8'), { filename: file });

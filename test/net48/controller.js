@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { SITE } = require('./site.js');
+const { installHtmlParser } = require('../dom.js');
 
 // tabmain.js's list, but for what base.js does not reach: popup, tools, accel, barcode, the components
 // and directives. std:html is the host's (it is all DOM).
@@ -103,6 +104,7 @@ function loadNet48Controller(host) {
 		createElement: () => ({ innerHTML: '' }) // Vue 2 at load: the attribute newline decoding check
 	};
 	globalThis.Element = function Element() { }; // polyfills.js
+	installHtmlParser(); // utils.js sanitize, base.js $sanitize
 	globalThis.fetch = (url, init) => host.fetch(url, init);
 	globalThis.open = (url, target) => host.call('window.open', [url, target]) ?? null;
 	globalThis.alert = msg => { host.call('alert', [msg]); };

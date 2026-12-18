@@ -17,6 +17,7 @@ const { DIST } = require('../core/load.js');
 const { createPageRecorder } = require('./page.js');
 const { PAGES } = require('./pages.js');
 const { DIVERGENCES, expectedTrace } = require('./divergences.js');
+const { installHtmlParser } = require('../dom.js');
 
 const pr = createPageRecorder();
 const host = pr.host;
@@ -26,6 +27,7 @@ const location = { pathname: '/', search: '', assign(url) { host.call('location.
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, createElement: () => ({}) };
 globalThis.$$locale = loadLocale();
+installHtmlParser(); // $sanitize
 globalThis.fetch = (url, init) => host.fetch(url, init);
 globalThis.open = (url, target) => host.call('window.open', [url, target]) ?? null;
 globalThis.alert = msg => { host.call('alert', [msg]); };

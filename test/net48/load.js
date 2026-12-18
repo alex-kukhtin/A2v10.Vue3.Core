@@ -9,11 +9,13 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { SITE, SPECS, pageScripts } = require('./site.js');
+const { installHtmlParser } = require('../dom.js');
 
-// What the scripts touch at load time, and nothing else.
+// What the scripts touch at load time, and the HTML parser utils.js sanitize calls.
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null }; // app.js:24, meta rootUrl
 globalThis.Element = function Element() { };          // polyfills.js:44
+installHtmlParser();
 
 // specs: false → the platform and the model only; app.modules and require are then global.
 function loadNet48({ specs }) {

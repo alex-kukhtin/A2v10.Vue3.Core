@@ -2,7 +2,7 @@
 
 The source: `Web/A2v10.Web.Site/app/services/` of the Net48 A2v10 repository (`datamodel.js`, `impl/array.js`, `validators.js`, `utils.js`, `period.js`, `modelinfo.js`). Its behaviour is the specification, held on the built package by:
 
-- the Net48 jasmine specs, read in place: `node test/model/specs.js` (all but `urltools`: `url.js` is the platform's);
+- the Net48 jasmine specs, read in place: `node test/model/specs.js` (all but `urltools`: `url.js` is the platform's; and but the suite `Utilities: text.sanitize`, run by `test/core/specs.js`);
 - the trace of the scenarios: `node test/trace/model.js` compares with `test/trace/net48.trace`, the trace of the Net48 sources (`node test/trace/net48.js`); `test/trace/divergences.js` lists, line by line, each fixed defect of `NET48-BUGS.md` that shows in the trace.
 
 Both read the Net48 site (sources, specs, jasmine, the locale) from the folder `A2V10_NET48_SITE` names: in the environment, or in `.env` at the repository root (`.env.example` is the template).
@@ -11,7 +11,7 @@ The open defects of the source, and what the package does with each, are in `NET
 
 ## Moved between shelves
 
-- `utils.text.applyFilters` (with `toLatin`) and `utils.mapTagColor` leave the core: the controls use them, `applyFilters` calls `eval`. The platform adds them to `std:utils` when it registers it.
+- `utils.text.applyFilters` (with `toLatin`) and `utils.mapTagColor` leave the core: the controls use them, `applyFilters` calls `eval`. `utils.text.sanitize` leaves it too: it parses HTML by `DOMParser`, which the server host has not. The platform adds them to `std:utils` when it registers it (`platform/src/controls.ts`); node tests get the parser from jsdom (`test/dom.js`).
 - `Date.prototype.toJSON` (a date as local time, no zone): was in `platform/polyfills.js`; the core installs it in `createModel` (`base/json.ts`), since `toJson` and the `DateUrl` format depend on it, in the browser and on the server alike. `Date.prototype.isZero` stays a polyfill of the platform: the core does not use it.
 - The locale comes in `runtime.locale`; Net48 read `window.$$locale` (`utils.js:8` through `std:locale`, `period.js:10` directly).
 - `std:log` is not the core's: `runtime.log` is optional, as `require('std:log', true)` was.

@@ -20,13 +20,6 @@ export function containsText(obj: any, props: string, probe: string): boolean {
 	return false;
 }
 
-// Removes <script> and <iframe> elements.
-export function sanitize(text: unknown): string {
-	const t = '' + text || '';
-	return t.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-		.replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '');
-}
-
 // 'A.B.C' → { obj: 'A.B', prop: 'C' }.
 export function splitPath(path: string): { obj: string, prop: string } {
 	const propIx = path.lastIndexOf('.');

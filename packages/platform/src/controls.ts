@@ -1,6 +1,6 @@
-// What std:utils gives the controls, and the model core leaves out (packages/model/NET48.md): text.applyFilters
-// (with toLatin) and mapTagColor (Net48 services/utils.js), unchanged in behaviour. The platform adds them to the
-// model's utils when it registers std:utils.
+// What std:utils gives the controls and the page, and the model core leaves out (packages/model/NET48.md):
+// text.applyFilters (with toLatin), mapTagColor and text.sanitize (Net48 services/utils.js), unchanged in behaviour.
+// The platform adds them to the model's utils when it registers std:utils.
 
 import type { createModel } from '@a2v10/model';
 
@@ -93,12 +93,54 @@ function mapTagColor(style?: string): string {
 	return tagColors[style || 'null'] || '#8f94b0';
 }
 
+// What may stay in v-html: a tag of the list, with class, and a link's href.
+const sanitizeAllowedTags = new Set(['b', 'i', 'u', 'strong', 'em', 'br', 'p', 'span', 'div', 'ul', 'ol', 'li', 'a']);
+// Removed with their content: their text is code or markup, not words for the reader.
+const sanitizeDroppedTags = new Set(['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript']);
+
+// Relative or http(s): javascript:, data:, vbscript: never.
+function sanitizeSafeHref(v: string): boolean {
+	return /^(https?:|\/|\.|#|[^:]*$)/i.test(v.trim());
+}
+
+function sanitizeNode(node: Node): void {
+	for (const ch of Array.from(node.childNodes)) {
+		if (ch.nodeType === Node.TEXT_NODE) continue;
+		if (ch.nodeType !== Node.ELEMENT_NODE ||sanitizeDroppedTags.has((ch as Element).localName)) {
+			(ch as ChildNode).remove();
+			continue;
+		}
+		const el = ch as Element;
+		sanitizeNode(el);
+		if (!sanitizeAllowedTags.has(el.localName)) {
+			el.replaceWith(...Array.from(el.childNodes));
+			continue;
+		}
+		for (const a of Array.from(el.attributes)) {
+			if (a.name === 'class') continue;
+			if (a.name === 'href' && el.localName === 'a' && sanitizeSafeHref(a.value)) continue;
+			el.removeAttribute(a.name);
+		}
+	}
+}
+
+// DOMParser builds an inert document: no script runs, no onerror fires, no image loads.
+function sanitize(text: unknown): string {
+	if (text === null || text === undefined)
+		return '';
+	const doc = new DOMParser().parseFromString('' + text, 'text/html');
+	sanitizeNode(doc.body);
+	return doc.body.innerHTML;
+}
+
 type ApplyFilters = ReturnType<typeof createApplyFilters>;
 
 // The model's utils, with the controls' part added in place: one std:utils object.
-export function withControls(utils: Utils): Utils & { text: { applyFilters: ApplyFilters }, mapTagColor: typeof mapTagColor } {
+export function withControls(utils: Utils): Utils & {
+	text: { applyFilters: ApplyFilters, sanitize: typeof sanitize }, mapTagColor: typeof mapTagColor
+} {
 	return Object.assign(utils, {
-		text: Object.assign(utils.text, { applyFilters: createApplyFilters(utils) }),
+		text: Object.assign(utils.text, { applyFilters: createApplyFilters(utils), sanitize }),
 		mapTagColor
 	});
 }
